@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#252932">
+    <link rel="manifest" href="manifest.json">
+    <title>OpenDart - 501 Scorer</title>
+    <style>
+        :root {
+            --bg-primary: #252932;
+            --bg-secondary: #2f343d;
+            --bg-tertiary: #383e49;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --border-primary: #404654;
+            --border-secondary: #4a5060;
+            --player1-color: #5c8fd6;
+            --player2-color: #d64545;
+            --checkout-color: #e89b3c;
+            --double-color: #00a651;
+            --triple-color: #d31f26;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+
+        /* Rotation Warning for Portrait Mode */
+        .rotation-warning {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .rotation-icon {
+            font-size: 100px;
+            margin-bottom: 30px;
+            animation: rotate-device 2s infinite ease-in-out;
+        }
+
+        @keyframes rotate-device {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(90deg); }
+        }
+
+        .rotation-warning h2 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: var(--checkout-color);
+        }
+
+        .rotation-warning p {
+            font-size: 20px;
+            color: var(--text-secondary);
+        }
+
+        /* Show rotation warning in portrait mode */
+        @media (orientation: portrait) {
+            .rotation-warning {
+                display: flex !important;
+            }
+            .container {
+                display: none !important;
+            }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            height: 92vh;
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .setup-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .setup-modal.hidden {
+            display: none;
+        }
+
+        .setup-content {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            border: 3px solid var(--checkout-color);
+        }
+
+        .setup-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--checkout-color);
+            text-align: center;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .setup-group {
+            margin-bottom: 25px;
+        }
+
+        .setup-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .setup-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-primary);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .setup-input:focus {
+            outline: none;
+            border-color: var(--checkout-color);
+        }
+
+        .setup-select {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .setup-option {
+            flex: 1;
+            padding: 15px;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-primary);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .setup-option:hover {
+            border-color: var(--checkout-color);
+            background: var(--bg-secondary);
+        }
+
+        .setup-option.selected {
+            border-color: var(--checkout-color);
+            background: var(--checkout-color);
+            color: var(--bg-primary);
+        }
+
+        .setup-start {
+            width: 100%;
+            padding: 18px;
+            background: var(--checkout-color);
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--bg-primary);
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .setup-start:hover {
+            transform: translateY(-2px);
+            background: #f0a84d;
+        }
+
+        .coin-flip {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .coin {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px;
+            background: linear-gradient(145deg, #f0a84d, #e89b3c);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--bg-primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 4px solid var(--checkout-color);
+            box-shadow: 0 4px 15px rgba(232, 155, 60, 0.4);
+        }
+
+        .coin:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(232, 155, 60, 0.6);
+        }
+
+        .coin.flipping {
+            animation: coinFlip 1s ease-in-out;
+        }
+
+        @keyframes coinFlip {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(1800deg); }
+        }
+
+        .flip-result {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--checkout-color);
+            min-height: 25px;
+        }
+
+        .player-section {
+            flex: 1;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            border: 3px solid var(--border-primary);
+            transition: all 0.2s ease;
+        }
+
+        .player-section::before {
+            display: none;
+        }
+
+        .player-section.active {
+            border: 6px solid var(--player1-color);
+            padding: 25px;
+        }
+
+        .player-section.player2.active {
+            border: 6px solid var(--player2-color);
+            padding: 25px;
+        }
+
+        .player-section.player1.active {
+            border-color: #3498db;
+            box-shadow: 0 0 20px rgba(52, 152, 219, 0.2);
+        }
+
+        .player-section.player2.active {
+            border-color: #c0392b;
+            box-shadow: 0 0 20px rgba(192, 57, 43, 0.2);
+        }
+
+        .player-header {
+            text-align: center;
+        }
+
+        .player-name {
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            opacity: 0.6;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            color: var(--text-primary);
+        }
+
+        .player-section.active .player-name {
+            opacity: 1;
+            color: var(--player1-color);
+        }
+
+        .player-section.player2.active .player-name {
+            color: var(--player2-color);
+        }
+
+        .score-display {
+            text-align: center;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            padding: 40px 20px;
+            border: 2px solid var(--border-primary);
+        }
+
+        .score-label {
+            font-size: 13px;
+            opacity: 0.6;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .score-value {
+            font-size: 96px;
+            font-weight: 300;
+            line-height: 1;
+            letter-spacing: -2px;
+            transition: all 0.2s ease;
+            color: var(--text-primary);
+        }
+
+        .checkout-section {
+            min-height: 100px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            border: 3px solid var(--checkout-color);
+        }
+
+        .checkout-label {
+            font-size: 13px;
+            opacity: 0.6;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .checkout-suggestion {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--checkout-color);
+            letter-spacing: 1px;
+        }
+
+        .stats-section {
+            background: var(--bg-primary);
+            border-radius: 8px;
+            padding: 15px;
+            border: 2px solid var(--border-primary);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .dart-indicators {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 5px;
+            justify-content: center;
+        }
+
+        .dart-icon {
+            font-size: 36px;
+            opacity: 0.3;
+            transition: opacity 0.2s ease;
+        }
+
+        .dart-icon.active {
+            opacity: 1;
+        }
+
+        .legs-display-large {
+            font-size: 18px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            letter-spacing: 1px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .legs-count {
+            color: var(--checkout-color);
+        }
+
+        .sets-count {
+            color: var(--player1-color);
+        }
+
+        .player2 .sets-count {
+            color: var(--player2-color);
+        }
+
+        .average-display-large {
+            font-size: 18px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .average-display-large span {
+            color: var(--checkout-color);
+            font-weight: 700;
+        }
+        }
+
+        .control-section {
+            flex: 0 0 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+        }
+
+        .input-display {
+            background: var(--bg-primary);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid var(--border-primary);
+        }
+
+        .input-label {
+            font-size: 13px;
+            opacity: 0.6;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .input-value {
+            font-size: 48px;
+            font-weight: 300;
+            min-height: 60px;
+            color: var(--checkout-color);
+            letter-spacing: -1px;
+        }
+
+        .dartboard-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .number-section {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-secondary);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .number-section:hover {
+            border-color: var(--checkout-color);
+            transform: translateY(-1px);
+        }
+
+        .number-label {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .multiplier-buttons {
+            display: flex;
+            gap: 4px;
+        }
+
+        .multiplier-btn {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-primary);
+            border-radius: 5px;
+            padding: 8px 4px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .multiplier-btn:hover {
+            background: var(--bg-tertiary);
+            transform: translateY(-1px);
+        }
+
+        .multiplier-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .multiplier-btn.single {
+            background: var(--bg-secondary);
+        }
+
+        .multiplier-btn.double {
+            background: var(--double-color);
+            border-color: var(--double-color);
+            color: #fff;
+        }
+
+        .multiplier-btn.double:hover {
+            background: #00bf5f;
+            border-color: #00bf5f;
+        }
+
+        .multiplier-btn.triple {
+            background: var(--triple-color);
+            border-color: var(--triple-color);
+            color: #fff;
+        }
+
+        .multiplier-btn.triple:hover {
+            background: #e8343a;
+            border-color: #e8343a;
+        }
+
+        .bull-section {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .bull-btn {
+            background: var(--double-color);
+            border: 2px solid var(--double-color);
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .bull-btn span {
+            font-size: 10px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .bull-btn.bullseye {
+            background: var(--triple-color);
+            border-color: var(--triple-color);
+            color: #ffffff;
+        }
+
+        .bull-btn.bullseye:hover {
+            background: #e8343a;
+            border-color: #e8343a;
+            transform: translateY(-1px);
+        }
+
+        .bull-btn.miss {
+            background: var(--bg-tertiary);
+            border-color: var(--border-secondary);
+            color: var(--text-secondary);
+        }
+
+        .bull-btn.miss span {
+            color: var(--text-secondary);
+        }
+
+        .bull-btn.undo {
+            background: var(--checkout-color);
+            border-color: var(--checkout-color);
+            color: #ffffff;
+        }
+
+        .bull-btn.undo:hover {
+            background: #f0a84d;
+            border-color: #f0a84d;
+            transform: translateY(-1px);
+        }
+
+        .bull-btn:hover {
+            background: #00bf5f;
+            border-color: #00bf5f;
+            transform: translateY(-1px);
+        }
+
+        .bull-btn.miss:hover {
+            background: var(--bg-secondary);
+            border-color: var(--border-secondary);
+        }
+
+        .bull-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 400;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-new-game {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-secondary);
+            color: var(--text-primary);
+        }
+
+        .btn-new-game:hover {
+            background: var(--bg-secondary);
+            border-color: var(--checkout-color);
+        }
+
+        .game-controls {
+            display: block;
+        }
+
+        .impossible {
+            color: #e74c3c !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Rotation Warning for Portrait Mode -->
+    <div class="rotation-warning">
+        <div class="rotation-icon">📱↻</div>
+        <h2>Please Rotate Your Device</h2>
+        <p>OpenDart is optimized for landscape mode.<br>Turn your device horizontally to continue.</p>
+    </div>
+
+    <!-- Setup Modal -->
+    <div class="setup-modal" id="setupModal">
+        <div class="setup-content">
+            <div class="setup-title">🎯 OpenDart</div>
+            
+            <div class="setup-group">
+                <label class="setup-label">Player 1 Name</label>
+                <input type="text" class="setup-input" id="player1Name" placeholder="Enter name..." value="Player 1">
+            </div>
+            
+            <div class="setup-group">
+                <label class="setup-label">Player 2 Name</label>
+                <input type="text" class="setup-input" id="player2Name" placeholder="Enter name..." value="Player 2">
+            </div>
+            
+            <div class="setup-group">
+                <label class="setup-label">Match Format (First to)</label>
+                <div class="setup-select">
+                    <div class="setup-option selected" data-sets="3">3 Sets</div>
+                    <div class="setup-option" data-sets="4">4 Sets</div>
+                    <div class="setup-option" data-sets="5">5 Sets</div>
+                </div>
+            </div>
+            
+            <div class="coin-flip">
+                <label class="setup-label">Who Starts First?</label>
+                <div class="coin" id="coin" onclick="flipCoin()">🪙</div>
+                <div class="flip-result" id="flipResult"></div>
+            </div>
+            
+            <button class="setup-start" onclick="startMatch()">Start Match</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Player 1 -->
+        <div class="player-section player1 active" id="player1">
+            <div class="player-header">
+                <div class="player-name" id="player1NameDisplay">Player 1</div>
+            </div>
+            <div class="score-display">
+                <div class="score-label">Score Remaining</div>
+                <div class="score-value" id="player1-score">501</div>
+            </div>
+            <div class="checkout-section">
+                <div class="checkout-label">Checkout</div>
+                <div class="checkout-suggestion" id="player1-checkout">-</div>
+            </div>
+            <div class="stats-section">
+                <div class="dart-indicators" id="player1-darts">
+                    <span class="dart-icon active">🎯</span>
+                    <span class="dart-icon active">🎯</span>
+                    <span class="dart-icon active">🎯</span>
+                </div>
+                <div class="legs-display-large">
+                    <span>Legs: <span class="legs-count" id="player1-legs">0</span></span>
+                    <span>|</span>
+                    <span>Sets: <span class="sets-count" id="player1-sets">0</span></span>
+                </div>
+                <div class="average-display-large">Avg: <span id="player1-average">0.0</span></div>
+            </div>
+        </div>
+
+        <!-- Control Section -->
+        <div class="control-section">
+            <div class="input-display">
+                <div class="input-label">Dart <span id="dart-count">1</span>/3</div>
+                <div class="input-value" id="input-display">0</div>
+                <div class="input-label" style="margin-top: 10px; font-size: 14px; opacity: 0.6;">Round Total: <span id="round-total" style="color: #00ff88;">0</span></div>
+            </div>
+
+            <div class="dartboard-grid" id="dartboard"></div>
+            
+            <div class="bull-section">
+                <button class="bull-btn" onclick="registerDart(25)">25<br><span>Bull</span></button>
+                <button class="bull-btn bullseye" onclick="registerDart(50)">50<br><span>Bullseye</span></button>
+                <button class="bull-btn miss" onclick="registerDart(0)">0<br><span>Miss</span></button>
+                <button class="bull-btn undo" onclick="undoLastDart()">↶<br><span>Undo</span></button>
+            </div>
+
+            <div class="game-controls">
+                <button class="btn btn-new-game" onclick="newGame()">New Game</button>
+            </div>
+        </div>
+
+        <!-- Player 2 -->
+        <div class="player-section player2" id="player2">
+            <div class="player-header">
+                <div class="player-name" id="player2NameDisplay">Player 2</div>
+            </div>
+            <div class="score-display">
+                <div class="score-label">Score Remaining</div>
+                <div class="score-value" id="player2-score">501</div>
+            </div>
+            <div class="checkout-section">
+                <div class="checkout-label">Checkout</div>
+                <div class="checkout-suggestion" id="player2-checkout">-</div>
+            </div>
+            <div class="stats-section">
+                <div class="dart-indicators" id="player2-darts">
+                    <span class="dart-icon active">🎯</span>
+                    <span class="dart-icon active">🎯</span>
+                    <span class="dart-icon active">🎯</span>
+                </div>
+                <div class="legs-display-large">
+                    <span>Legs: <span class="legs-count" id="player2-legs">0</span></span>
+                    <span>|</span>
+                    <span>Sets: <span class="sets-count" id="player2-sets">0</span></span>
+                </div>
+                <div class="average-display-large">Avg: <span id="player2-average">0.0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let player1Name = "Player 1";
+        let player2Name = "Player 2";
+        let targetSets = 3;
+        let currentPlayer = 1;
+        let player1Score = 501;
+        let player2Score = 501;
+        let player1Legs = 0;
+        let player2Legs = 0;
+        let player1Sets = 0;
+        let player2Sets = 0;
+        let currentDart = 1;
+        let dartsInRound = [0, 0, 0]; // Three darts in current round
+        let roundTotal = 0;
+        let player1Rounds = 0; // Completed rounds for player 1
+        let player2Rounds = 0; // Completed rounds for player 2
+        let player1Average = 0;
+        let player2Average = 0;
+
+        // Checkout table (from Swedish PDF, translated to English)
+        const checkouts = {
+            170: "T20, T20, Bull",
+            167: "T20, T19, Bull",
+            164: "T20, T18, Bull",
+            161: "T20, T17, Bull",
+            160: "T20, T20, D20",
+            158: "T20, T20, D19",
+            157: "T20, T19, D20",
+            156: "T20, T20, D18",
+            155: "T20, T19, D19",
+            154: "T20, T18, D20",
+            153: "T20, T19, D18",
+            152: "T20, T20, D16",
+            151: "T20, T17, D20",
+            150: "T20, T18, D18",
+            149: "T20, T19, D16",
+            148: "T20, T16, D20",
+            147: "T20, T17, D18",
+            146: "T20, T18, D16",
+            145: "T20, T15, D20",
+            144: "T20, T20, D12",
+            143: "T20, T17, D16",
+            142: "T20, T14, D20",
+            141: "T20, T19, D12",
+            140: "T20, T16, D16",
+            139: "T19, T14, D20",
+            138: "T20, T18, D12",
+            137: "T19, T16, D16",
+            136: "T20, T20, D8",
+            135: "T20, T17, D12",
+            134: "T20, T14, D16",
+            133: "T20, T19, D8",
+            132: "T20, T16, D12",
+            131: "T20, T13, D16",
+            130: "T20, T20, D5",
+            129: "T19, T16, D12",
+            128: "T18, T14, D16",
+            127: "T20, T17, D8",
+            126: "T19, T19, D6",
+            125: "25, T20, D20",
+            124: "T20, T16, D8",
+            123: "T19, T16, D9",
+            122: "T18, T20, D4",
+            121: "T17, T10, D20",
+            120: "T20, 20, D20",
+            119: "T19, T10, D16",
+            118: "T20, 18, D20",
+            117: "T20, 17, D20",
+            116: "T20, 16, D20",
+            115: "T20, 15, D20",
+            114: "T20, 14, D20",
+            113: "T20, 13, D20",
+            112: "T20, 12, D20",
+            111: "T20, 19, D16",
+            110: "T20, 18, D16",
+            109: "T19, 20, D16",
+            108: "T20, 16, D16",
+            107: "T19, 18, D16",
+            106: "T20, 14, D16",
+            105: "T19, 16, D16",
+            104: "T18, 18, D16",
+            103: "T20, 3, D20",
+            102: "T20, 10, D16",
+            101: "T20, 1, D20",
+            100: "T20, D20",
+            99: "T19, 10, D16",
+            98: "T20, D19",
+            97: "T19, D20",
+            96: "T20, D18",
+            95: "T19, D19",
+            94: "T18, D20",
+            93: "T19, D18",
+            92: "T20, D16",
+            91: "T17, D20",
+            90: "T20, D15",
+            89: "T19, D16",
+            88: "T16, D20",
+            87: "T17, D18",
+            86: "T18, D16",
+            85: "T15, D20",
+            84: "T20, D12",
+            83: "T17, D16",
+            82: "T14, D20",
+            81: "T19, D12",
+            80: "T20, D10",
+            79: "T19, D11",
+            78: "T18, D12",
+            77: "T19, D10",
+            76: "T20, D8",
+            75: "T17, D12",
+            74: "T14, D16",
+            73: "T19, D8",
+            72: "T16, D12",
+            71: "T13, D16",
+            70: "T10, D20",
+            69: "T15, D12",
+            68: "T20, D4",
+            67: "T17, D8",
+            66: "T10, D18",
+            65: "T19, D4",
+            64: "T16, D8",
+            63: "T13, D12",
+            62: "T10, D16",
+            61: "T15, D8",
+            60: "20, D20"
+        };
+
+        const impossibleCheckouts = [169, 168, 166, 165, 163, 162, 159];
+
+        // Two-dart finishes (100 down to 60)
+        const twodartsCheckouts = {
+            100: "T20, D20",
+            98: "T20, D19",
+            97: "T19, D20",
+            96: "T20, D18",
+            95: "T19, D19",
+            94: "T18, D20",
+            93: "T19, D18",
+            92: "T20, D16",
+            91: "T17, D20",
+            90: "T20, D15",
+            89: "T19, D16",
+            88: "T16, D20",
+            87: "T17, D18",
+            86: "T18, D16",
+            85: "T15, D20",
+            84: "T20, D12",
+            83: "T17, D16",
+            82: "T14, D20",
+            81: "T19, D12",
+            80: "T20, D10",
+            79: "T19, D11",
+            78: "T18, D12",
+            77: "T19, D10",
+            76: "T20, D8",
+            75: "T17, D12",
+            74: "T14, D16",
+            73: "T19, D8",
+            72: "T16, D12",
+            71: "T13, D16",
+            70: "T10, D20",
+            69: "T15, D12",
+            68: "T20, D4",
+            67: "T17, D8",
+            66: "T10, D18",
+            65: "T19, D4",
+            64: "T16, D8",
+            63: "T13, D12",
+            62: "T10, D16",
+            61: "T15, D8",
+            60: "20, D20"
+        };
+
+        // Generate dartboard grid on load
+        function generateDartboard() {
+            const numbers = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+            const dartboard = document.getElementById('dartboard');
+            
+            numbers.forEach(num => {
+                const section = document.createElement('div');
+                section.className = 'number-section';
+                section.innerHTML = `
+                    <div class="number-label">${num}</div>
+                    <div class="multiplier-buttons">
+                        <button class="multiplier-btn single" onclick="registerDart(${num})">S</button>
+                        <button class="multiplier-btn double" onclick="registerDart(${num * 2})">D</button>
+                        <button class="multiplier-btn triple" onclick="registerDart(${num * 3})">T</button>
+                    </div>
+                `;
+                dartboard.appendChild(section);
+            });
+        }
+
+        // Register dart score
+        function registerDart(score) {
+            dartsInRound[currentDart - 1] = score;
+            roundTotal = dartsInRound[0] + dartsInRound[1] + dartsInRound[2];
+            
+            // Update displays immediately
+            document.getElementById('input-display').textContent = score;
+            document.getElementById('round-total').textContent = roundTotal;
+            
+            // Calculate what would be remaining after this round
+            const currentScore = currentPlayer === 1 ? player1Score : player2Score;
+            const projectedRemaining = currentScore - roundTotal;
+            
+            // Check for immediate checkout (exact 0 with valid double)
+            if (projectedRemaining === 0 && isValidCheckout(score)) {
+                setTimeout(() => {
+                    // Update rounds and average before declaring winner
+                    if (currentPlayer === 1) {
+                        player1Rounds++;
+                        player1Average = 501 / player1Rounds;
+                        player1Legs++;
+                    } else {
+                        player2Rounds++;
+                        player2Average = 501 / player2Rounds;
+                        player2Legs++;
+                    }
+                    const winnerName = currentPlayer === 1 ? player1Name : player2Name;
+                    alert(`${winnerName} wins the leg with ${roundTotal}!`);
+                    resetLeg();
+                }, 300);
+                return;
+            }
+            
+            // Check for invalid checkout attempt (reached 0 but not on a double)
+            if (projectedRemaining === 0 && !isValidCheckout(score)) {
+                setTimeout(() => {
+                    alert(`Bust! Must finish on a double. Score remains unchanged.`);
+                    resetRound();
+                    switchPlayer();
+                }, 300);
+                return;
+            }
+            
+            // Check for immediate bust
+            if (projectedRemaining < 0 || projectedRemaining === 1) {
+                setTimeout(() => {
+                    alert(`Bust! Round total was ${roundTotal}. Score remains unchanged.`);
+                    resetRound();
+                    switchPlayer();
+                }, 300);
+                return;
+            }
+            
+            // Calculate darts remaining after this dart
+            const dartsRemainingAfterThis = 3 - currentDart;
+            
+            // Update checkout suggestion for current player based on projected remaining
+            if (currentDart <= 3) {
+                updateCheckout(currentPlayer, projectedRemaining, dartsRemainingAfterThis);
+            }
+            
+            // If this is the third dart, apply the round total
+            if (currentDart === 3) {
+                setTimeout(() => {
+                    applyRoundScore();
+                }, 300);
+            } else {
+                // Move to next dart
+                currentDart++;
+                document.getElementById('dart-count').textContent = currentDart;
+            }
+            
+            // Update dart indicators AFTER incrementing currentDart
+            updateDartIndicators();
+        }
+
+        // Update dart indicators to show remaining darts
+        function updateDartIndicators() {
+            // Reset all darts for both players first
+            const allDarts = document.querySelectorAll('.dart-icon');
+            allDarts.forEach(dart => dart.classList.add('active'));
+            
+            // Then update only the current player's darts based on throws
+            const playerDarts = document.querySelectorAll(`#player${currentPlayer}-darts .dart-icon`);
+            playerDarts.forEach((dart, index) => {
+                if (index < (currentDart - 1)) {
+                    dart.classList.remove('active');
+                } else {
+                    dart.classList.add('active');
+                }
+            });
+        }
+
+        // Check if a score is a valid checkout (must be double or bull/bullseye)
+        function isValidCheckout(score) {
+            // Bullseye or Bull
+            if (score === 50 || score === 25) return true;
+            // Doubles (2, 4, 6, ... 40)
+            if (score >= 2 && score <= 40 && score % 2 === 0) return true;
+            return false;
+        }
+
+        // Undo last dart
+        function undoLastDart() {
+            if (currentDart > 1) {
+                currentDart--;
+                dartsInRound[currentDart - 1] = 0;
+                roundTotal = dartsInRound[0] + dartsInRound[1] + dartsInRound[2];
+                document.getElementById('input-display').textContent = '0';
+                document.getElementById('dart-count').textContent = currentDart;
+                document.getElementById('round-total').textContent = roundTotal;
+                
+                // Update checkout based on new projected remaining
+                const currentScore = currentPlayer === 1 ? player1Score : player2Score;
+                const projectedRemaining = currentScore - roundTotal;
+                const dartsRemainingNow = 3 - (currentDart - 1); // We haven't thrown this dart yet
+                updateCheckout(currentPlayer, projectedRemaining, dartsRemainingNow);
+                updateDartIndicators();
+            }
+        }
+
+        // Update displays
+        function updateDisplay() {
+            document.getElementById('player1-score').textContent = player1Score;
+            document.getElementById('player2-score').textContent = player2Score;
+            document.getElementById('player1-legs').textContent = player1Legs;
+            document.getElementById('player2-legs').textContent = player2Legs;
+            document.getElementById('player1-sets').textContent = player1Sets;
+            document.getElementById('player2-sets').textContent = player2Sets;
+            document.getElementById('player1-average').textContent = player1Average.toFixed(1);
+            document.getElementById('player2-average').textContent = player2Average.toFixed(1);
+            document.getElementById('dart-count').textContent = currentDart;
+            document.getElementById('round-total').textContent = roundTotal;
+            
+            updateCheckout(1, player1Score);
+            updateCheckout(2, player2Score);
+            
+            // Update active player styling
+            document.getElementById('player1').classList.toggle('active', currentPlayer === 1);
+            document.getElementById('player2').classList.toggle('active', currentPlayer === 2);
+        }
+
+        function updateCheckout(player, score, dartsRemaining = 3) {
+            const checkoutElement = document.getElementById(`player${player}-checkout`);
+            
+            if (score > 170) {
+                checkoutElement.textContent = '-';
+                checkoutElement.classList.remove('impossible');
+            } else if (impossibleCheckouts.includes(score)) {
+                checkoutElement.textContent = 'No Checkout';
+                checkoutElement.classList.add('impossible');
+            } else {
+                let suggestion = '';
+                
+                // Choose appropriate checkout table based on darts remaining
+                if (dartsRemaining === 3 && checkouts[score]) {
+                    suggestion = checkouts[score];
+                } else if (dartsRemaining === 2 && twodartsCheckouts[score]) {
+                    suggestion = twodartsCheckouts[score];
+                } else if (dartsRemaining === 1) {
+                    // Only doubles possible with 1 dart
+                    if (score === 50) {
+                        suggestion = 'Bullseye';
+                    } else if (score === 25) {
+                        suggestion = 'Bull';
+                    } else if (score <= 40 && score % 2 === 0) {
+                        suggestion = `D${score/2}`;
+                    } else {
+                        suggestion = 'No Checkout';
+                        checkoutElement.classList.add('impossible');
+                    }
+                } else if (score <= 40 && score % 2 === 0) {
+                    // Simple doubles for low scores
+                    suggestion = `D${score/2}`;
+                } else {
+                    suggestion = '-';
+                }
+                
+                checkoutElement.textContent = suggestion || '-';
+                if (suggestion !== 'No Checkout') {
+                    checkoutElement.classList.remove('impossible');
+                }
+            }
+        }
+
+        function applyRoundScore() {
+            const currentScore = currentPlayer === 1 ? player1Score : player2Score;
+            const newScore = currentScore - roundTotal;
+
+            // Check for bust (going below 0 or ending on 1)
+            if (newScore < 0 || newScore === 1) {
+                alert(`Bust! Round total was ${roundTotal}. Score remains unchanged.`);
+                resetRound();
+                switchPlayer();
+                return;
+            }
+
+            // Check for exact checkout
+            if (newScore === 0) {
+                // Winner!
+                if (currentPlayer === 1) {
+                    player1Legs++;
+                } else {
+                    player2Legs++;
+                }
+                const winnerName = currentPlayer === 1 ? player1Name : player2Name;
+                alert(`${winnerName} wins the leg with ${roundTotal}!`);
+                resetLeg();
+                return;
+            }
+
+            // Update score and calculate average
+            if (currentPlayer === 1) {
+                player1Score = newScore;
+                player1Rounds++;
+                player1Average = (501 - player1Score) / player1Rounds;
+            } else {
+                player2Score = newScore;
+                player2Rounds++;
+                player2Average = (501 - player2Score) / player2Rounds;
+            }
+
+            resetRound();
+            switchPlayer();
+        }
+
+        function resetRound() {
+            currentDart = 1;
+            dartsInRound = [0, 0, 0];
+            roundTotal = 0;
+            document.getElementById('input-display').textContent = '0';
+            updateDisplay();
+        }
+
+        function switchPlayer() {
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            updateDartIndicators();
+            updateDisplay();
+        }
+
+        function resetLeg() {
+            let setWinner = 0;
+            
+            // Check if anyone won a set (first to 3 legs)
+            if (player1Legs >= 3) {
+                player1Sets++;
+                setWinner = 1;
+                player1Legs = 0;
+                player2Legs = 0;
+                
+                // Check if match is won
+                if (player1Sets >= targetSets) {
+                    setTimeout(() => {
+                        alert(`🏆 ${player1Name} WINS THE MATCH ${player1Sets}-${player2Sets}! 🏆`);
+                        if (confirm('Play another match?')) {
+                            newGame();
+                        }
+                    }, 500);
+                    return;
+                }
+                
+                alert(`${player1Name} wins the set! Sets: ${player1Sets}-${player2Sets}`);
+            } else if (player2Legs >= 3) {
+                player2Sets++;
+                setWinner = 2;
+                player1Legs = 0;
+                player2Legs = 0;
+                
+                // Check if match is won
+                if (player2Sets >= targetSets) {
+                    setTimeout(() => {
+                        alert(`🏆 ${player2Name} WINS THE MATCH ${player2Sets}-${player1Sets}! 🏆`);
+                        if (confirm('Play another match?')) {
+                            newGame();
+                        }
+                    }, 500);
+                    return;
+                }
+                
+                alert(`${player2Name} wins the set! Sets: ${player2Sets}-${player1Sets}`);
+            }
+            
+            player1Score = 501;
+            player2Score = 501;
+            player1Rounds = 0;
+            player2Rounds = 0;
+            player1Average = 0;
+            player2Average = 0;
+            
+            // ALTERNATE who starts each leg (not based on winner/loser)
+            // Simply switch to the other player
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            
+            resetRound();
+            updateDartIndicators();
+            updateDisplay();
+        }
+
+        function newGame() {
+            player1Score = 501;
+            player2Score = 501;
+            player1Legs = 0;
+            player2Legs = 0;
+            player1Sets = 0;
+            player2Sets = 0;
+            player1Rounds = 0;
+            player2Rounds = 0;
+            player1Average = 0;
+            player2Average = 0;
+            currentPlayer = 1;
+            resetRound();
+            updateDartIndicators();
+            updateDisplay();
+            
+            // Reset flip result
+            document.getElementById('flipResult').textContent = '';
+            
+            // Show setup modal again
+            document.getElementById('setupModal').classList.remove('hidden');
+        }
+
+        // Setup modal functions
+        document.querySelectorAll('.setup-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.setup-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+
+        function flipCoin() {
+            const coin = document.getElementById('coin');
+            const resultDiv = document.getElementById('flipResult');
+            
+            // Add flipping animation
+            coin.classList.add('flipping');
+            resultDiv.textContent = 'Flipping...';
+            
+            // Random result after animation
+            setTimeout(() => {
+                const winner = Math.random() < 0.5 ? 1 : 2;
+                currentPlayer = winner;
+                
+                const name1 = document.getElementById('player1Name').value.trim() || "Player 1";
+                const name2 = document.getElementById('player2Name').value.trim() || "Player 2";
+                const winnerName = winner === 1 ? name1 : name2;
+                
+                resultDiv.textContent = `${winnerName} starts!`;
+                coin.classList.remove('flipping');
+            }, 1000);
+        }
+
+        function startMatch() {
+            // Get player names
+            player1Name = document.getElementById('player1Name').value.trim() || "Player 1";
+            player2Name = document.getElementById('player2Name').value.trim() || "Player 2";
+            
+            // Get target sets
+            const selectedOption = document.querySelector('.setup-option.selected');
+            targetSets = parseInt(selectedOption.dataset.sets);
+            
+            // Update display
+            document.getElementById('player1NameDisplay').textContent = player1Name.toUpperCase();
+            document.getElementById('player2NameDisplay').textContent = player2Name.toUpperCase();
+            
+            // Hide modal
+            document.getElementById('setupModal').classList.add('hidden');
+            
+            // Start game
+            updateDisplay();
+        }
+
+        // Initialize on page load
+        generateDartboard();
+        updateDartIndicators();
+        updateDisplay();
+    </script>
+</body>
+</html>

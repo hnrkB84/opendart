@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - OpenDart</title>
+    <style>
+        :root {
+            --bg-primary: #252932;
+            --bg-secondary: #2f343d;
+            --bg-tertiary: #383e49;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --border-primary: #404654;
+            --accent-color: #e89b3c;
+            --green-color: #00a651;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 15px 10px;
+        }
+
+        header {
+            text-align: center;
+            padding: 25px 15px 20px;
+            border-bottom: 2px solid var(--border-primary);
+        }
+
+        .logo {
+            font-size: 42px;
+            margin-bottom: 3px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        .tagline {
+            font-size: 15px;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 12px 28px;
+            background: var(--accent-color);
+            color: var(--bg-primary);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+        }
+
+        .cta-button:hover {
+            background: #f0a84d;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(232, 155, 60, 0.4);
+        }
+
+        section {
+            margin: 20px 0;
+            padding: 18px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 2px solid var(--border-primary);
+        }
+
+        h2 {
+            font-size: 22px;
+            color: var(--accent-color);
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        p {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .feature-card {
+            background: var(--bg-tertiary);
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-primary);
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 6px;
+        }
+
+        .feature-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 4px;
+        }
+
+        .feature-desc {
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .tech-specs {
+            background: var(--bg-tertiary);
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 3px solid var(--green-color);
+            margin: 12px 0;
+            font-size: 14px;
+        }
+
+        .tech-specs ul {
+            list-style: none;
+            margin-top: 8px;
+        }
+
+        .tech-specs li {
+            padding: 4px 0;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .tech-specs li:before {
+            content: "✓ ";
+            color: var(--green-color);
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .contact-form {
+            margin-top: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-primary);
+            border-radius: 5px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            padding: 11px 28px;
+            background: var(--green-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            background: #00bf5f;
+            transform: translateY(-2px);
+        }
+
+        .coffee-section {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+            border-radius: 8px;
+            border: 2px solid var(--accent-color);
+            margin: 20px 0;
+        }
+
+        .coffee-icon {
+            font-size: 42px;
+            margin-bottom: 8px;
+        }
+
+        .coffee-section h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .coffee-section p {
+            font-size: 13px;
+            max-width: 500px;
+            margin: 0 auto 12px;
+        }
+
+        .coffee-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 11px 26px;
+            background: var(--accent-color);
+            color: var(--bg-primary);
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .coffee-link:hover {
+            background: #f0a84d;
+            transform: translateY(-2px);
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: var(--text-secondary);
+            border-top: 2px solid var(--border-primary);
+            margin-top: 30px;
+            font-size: 13px;
+        }
+
+        .highlight {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 28px;
+            }
+            
+            .tagline {
+                font-size: 14px;
+            }
+            
+            section {
+                padding: 15px;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div style="text-align: left; margin-bottom: 15px;">
+            <a href="index.html" style="color: var(--accent-color); text-decoration: none; font-size: 14px;">← Back to Home</a>
+        </div>
+        <div class="logo">🎯</div>
+        <h1>About OpenDart</h1>
+        <p class="tagline">Everything you need to know</p>
+        <a href="darts-501-sets.html" class="cta-button">Launch App</a>
+    </header>
+
+    <div class="container">
+        <!-- About Section -->
+        <section>
+            <h2>About This Project</h2>
+            <p>A <span class="highlight">completely free</span> and <span class="highlight">simple alternative</span> to complex dart counters. No ads, no subscriptions, no nonsense.</p>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">💯</div>
+                    <div class="feature-title">100% Free</div>
+                    <div class="feature-desc">No costs. Ever.</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <div class="feature-title">Simple</div>
+                    <div class="feature-desc">Clean & focused.</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-title">Offline</div>
+                    <div class="feature-desc">Works anywhere.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technical Details -->
+        <section>
+            <h2>How to Use</h2>
+            
+            <div class="tech-specs">
+                <strong style="color: var(--accent-color);">Setup:</strong>
+                <ul>
+                    <li>Use tablet in landscape mode</li>
+                    <li>Two players share one device</li>
+                    <li>Tap dartboard grid to enter scores</li>
+                    <li>App tracks everything automatically</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Checkout System -->
+        <section>
+            <h2>Smart Checkout Suggestions</h2>
+            
+            <p>The app shows <span class="highlight">recommended checkout combinations</span> based on your score and darts remaining.</p>
+
+            <div style="margin: 12px 0; padding: 12px; background: var(--bg-tertiary); border-radius: 6px; font-size: 13px;">
+                <strong style="color: var(--green-color);">Example:</strong> 170 remaining, 3 darts → <strong style="color: var(--accent-color);">T20, T20, Bull</strong>
+            </div>
+
+            <div class="tech-specs">
+                <strong style="color: var(--accent-color);">Features:</strong>
+                <ul>
+                    <li>3-dart checkouts (170-60)</li>
+                    <li>2-dart checkouts (100-60)</li>
+                    <li>1-dart finishes (doubles)</li>
+                    <li>Updates live after each dart</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section>
+            <h2>Get in Touch</h2>
+            
+            <p>Questions, bugs, or suggestions? Let me know!</p>
+
+            <form class="contact-form" action="mailto:hnrkB84@outlook.com" method="GET" enctype="text/plain">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" required></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">Send Message</button>
+            </form>
+        </section>
+
+        <!-- Buy Me a Coffee -->
+        <div class="coffee-section">
+            <div class="coffee-icon">☕</div>
+            <h2>Enjoying the App?</h2>
+            <p style="color: var(--text-secondary);">
+                This project is free and always will be. Support development with a coffee!
+            </p>
+            <a href="https://www.buymeacoffee.com/hnrkb84" target="_blank" class="coffee-link">
+                ☕ Buy Me a Coffee
+            </a>
+        </div>
+    </div>
+
+    <footer>
+        <p>OpenDart &copy; 2026 • Made with 🎯</p>
+    </footer>
+</body>
+</html>

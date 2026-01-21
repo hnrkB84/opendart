@@ -1,0 +1,35 @@
+{
+  "name": "OpenDart - 501 Scorer",
+  "short_name": "OpenDart",
+  "description": "Free, simple darts 501 scorer for tablets",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#252932",
+  "theme_color": "#e89b3c",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshot-landscape.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide"
+    }
+  ],
+  "categories": ["sports", "games", "utilities"],
+  "lang": "en",
+  "dir": "ltr"
+}
