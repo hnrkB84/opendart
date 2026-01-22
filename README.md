@@ -133,6 +133,6 @@ MIT License - Free to use, modify, and distribute.
 
 ---
 
-**Made with 🎯 by [Your Name]**
+**Made with 🎯 by hnrkB84**
 
 *OpenDart will always be free and open source.*
